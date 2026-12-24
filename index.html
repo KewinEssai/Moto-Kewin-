@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Moto Kewin — Prototype</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#111;font-family:system-ui,sans-serif}
+body{display:flex;align-items:center;justify-content:center}
+#game{position:relative;width:min(100vw,520px);height:100dvh;max-height:900px;overflow:hidden;background:#222}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#hud{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;color:#fff;font-weight:800;text-shadow:0 2px 3px #000;pointer-events:none}
+#start,#over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;background:linear-gradient(#0008,#000b);padding:24px}
+#over{display:none}
+button{border:0;border-radius:999px;padding:15px 28px;font-size:18px;font-weight:800;background:#fff;color:#111;box-shadow:0 5px 0 #aaa}
+.small{opacity:.8;font-size:14px;margin-top:12px}
+#touch{position:absolute;bottom:22px;left:0;right:0;display:flex;justify-content:space-between;padding:0 22px;pointer-events:none}
+.pad{width:90px;height:90px;border-radius:50%;background:#ffffff22;border:2px solid #fff6;color:#fff;display:grid;place-items:center;font-size:38px;pointer-events:auto;user-select:none}
+</style>
+</head>
+<body>
+<div id="game">
+<canvas id="c"></canvas>
+<div id="hud"><span>🏍️ MOTO KEWIN</span><span id="score">0 m</span></div>
+<div id="start"><h1>🏍️ Moto Kewin</h1><p>Évite les obstacles et va le plus loin possible.</p><button id="go">JOUER</button><div class="small">Glisse le doigt ou utilise ◀ ▶</div></div>
+<div id="over"><h1>💥 Oups !</h1><p id="final"></p><button id="again">REJOUER</button></div>
+<div id="touch"><div class="pad" id="left">‹</div><div class="pad" id="right">›</div></div>
+</div>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d'),game=document.getElementById('game');
+let W,H,dpr,roadX,roadW,bike,obs,score,speed,playing,last,spawn,keys={l:false,r:false},dragX=null;
+function resize(){dpr=devicePixelRatio||1;W=game.clientWidth;H=game.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);roadW=W*.72;roadX=(W-roadW)/2}
+addEventListener('resize',resize);resize();
+function reset(){bike={x:W/2,y:H*.78,w:34,h:62};obs=[];score=0;speed=330;spawn=0;last=performance.now();playing=true;document.getElementById('start').style.display='none';document.getElementById('over').style.display='none';requestAnimationFrame(loop)}
+function addObs(){let lanes=3,lane=~~(Math.random()*lanes);let lw=roadW/lanes;obs.push({x:roadX+lane*lw+lw/2,y:-70,w:38+Math.random()*14,h:55,type:Math.random()<.5?'🚗':'🚧'})}
+function hit(a,b){return Math.abs(a.x-b.x)<(a.w+b.w)*.48&&Math.abs(a.y-b.y)<(a.h+b.h)*.45}
+function draw(){ctx.clearRect(0,0,W,H);
+let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#68b84a');g.addColorStop(1,'#2d7a39');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ctx.fillStyle='#444';ctx.fillRect(roadX,0,roadW,H);
+ctx.strokeStyle='#eee';ctx.lineWidth=5;ctx.setLineDash([35,30]);ctx.lineDashOffset=-(score*5%65);
+for(let i=1;i<3;i++){let x=roadX+roadW*i/3;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}ctx.setLineDash([]);
+obs.forEach(o=>{ctx.font='45px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.type,o.x,o.y)});
+ctx.save();ctx.translate(bike.x,bike.y);ctx.font='52px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.rotate((keys.r?-.08:0)+(keys.l?.08:0));ctx.fillText('🏍️',0,0);ctx.restore();
+}
+function loop(t){if(!playing)return;let dt=Math.min(.035,(t-last)/1000);last=t;score+=dt*speed/10;speed+=dt*4;spawn-=dt;if(spawn<=0){addObs();spawn=Math.max(.38,1.05-score/900)}
+let move=420*dt;if(keys.l)bike.x-=move;if(keys.r)bike.x+=move;bike.x=Math.max(roadX+25,Math.min(roadX+roadW-25,bike.x));
+if(dragX!==null){bike.x+= (dragX-bike.x)*Math.min(1,dt*10);bike.x=Math.max(roadX+25,Math.min(roadX+roadW-25,bike.x))}
+obs.forEach(o=>o.y+=speed*dt);obs=obs.filter(o=>o.y<H+100);for(const o of obs)if(hit(bike,o)){playing=false;document.getElementById('final').textContent='Distance : '+Math.floor(score)+' m';document.getElementById('over').style.display='flex'}
+document.getElementById('score').textContent=Math.floor(score)+' m';draw();requestAnimationFrame(loop)}
+function hold(el,k){el.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointercancel','pointerleave'].forEach(x=>el.addEventListener(x,()=>keys[k]=false))}
+hold(document.getElementById('left'),'l');hold(document.getElementById('right'),'r');
+cv.addEventListener('pointerdown',e=>dragX=e.offsetX);cv.addEventListener('pointermove',e=>{if(e.buttons)dragX=e.offsetX});cv.addEventListener('pointerup',()=>dragX=null);cv.addEventListener('pointercancel',()=>dragX=null);
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')keys.l=true;if(e.key==='ArrowRight')keys.r=true});addEventListener('keyup',e=>{if(e.key==='ArrowLeft')keys.l=false;if(e.key==='ArrowRight')keys.r=false});
+document.getElementById('go').onclick=reset;document.getElementById('again').onclick=reset;draw();
+</script>
+</body></html>
