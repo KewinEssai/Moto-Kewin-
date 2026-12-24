@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Moto Kewin — Forêt</title>
+<title>Moto Kewin</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#102014;font-family:system-ui,sans-serif}
@@ -15,9 +15,11 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #fuelBox{margin-top:7px;width:180px;height:18px;border:2px solid #fff;border-radius:12px;background:#0008;overflow:hidden}
 #fuel{height:100%;width:100%;background:#48d36b;transition:width .1s}
 #fuelText{font-size:12px;margin-left:7px}
-#start,#over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;background:linear-gradient(#0005,#000b);padding:24px}
-#over{display:none}
-button{border:0;border-radius:999px;padding:15px 28px;font-size:18px;font-weight:800;background:#fff;color:#111;box-shadow:0 5px 0 #aaa}
+#menu{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;background:linear-gradient(#164d2c,#6dbb55 55%,#173b20);padding:24px}
+#sun{font-size:110px;line-height:1;margin-bottom:12px;filter:drop-shadow(0 8px 12px #0005)}
+#menu h1{font-size:44px;margin:0 0 34px;text-shadow:0 4px 8px #0008}
+.menuBtn{width:230px;margin:8px 0;padding:16px;border:0;border-radius:14px;font-size:20px;font-weight:900;background:#fff;color:#173b20;box-shadow:0 5px 0 #aaa}
+#over{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;background:linear-gradient(#0005,#000b);padding:24px}
 .small{opacity:.9;font-size:14px;margin-top:12px}
 #touch{position:absolute;bottom:22px;left:0;right:0;display:flex;justify-content:flex-end;gap:14px;padding:0 22px;pointer-events:none}
 .pad{width:78px;height:78px;border-radius:50%;background:#ffffff25;border:2px solid #fff7;color:#fff;display:grid;place-items:center;font-size:34px;pointer-events:auto;user-select:none}
@@ -26,13 +28,19 @@ button{border:0;border-radius:999px;padding:15px 28px;font-size:18px;font-weight
 <body>
 <div id="game">
 <canvas id="c"></canvas>
-<div id="hud">
+<div id="hud" style="display:none">
  <div class="row"><span>🏍️ MOTO KEWIN</span><span id="score">0 m</span></div>
  <div class="row"><div id="fuelBox"><div id="fuel"></div></div><span id="fuelText">⛽ 100%</span></div>
 </div>
-<div id="start"><h1>🏍️ Moto Kewin</h1><p>🌲 Traverse la forêt, évite les voitures de police et récupère l'essence !</p><button id="go">JOUER</button><div class="small">Glisse le doigt de haut en bas pour piloter</div></div>
-<div id="over"><h1 id="overTitle">💥 Oups !</h1><p id="final"></p><button id="again">REJOUER</button></div>
-<div id="touch"><div class="pad" id="up">▲</div><div class="pad" id="down">▼</div></div>
+<div id="menu">
+ <div id="sun">☀️</div>
+ <h1>MOTO KEWIN</h1>
+ <button class="menuBtn" id="newGame">NOUVELLE PARTIE</button>
+ <button class="menuBtn" id="quit">QUITTER</button>
+ <div class="small">🌲 Une course à travers la forêt</div>
+</div>
+<div id="over"><h1 id="overTitle">💥 Oups !</h1><p id="final"></p><button class="menuBtn" id="again">REJOUER</button><button class="menuBtn" id="backMenu">MENU PRINCIPAL</button></div>
+<div id="touch" style="display:none"><div class="pad" id="up">▲</div><div class="pad" id="down">▼</div></div>
 </div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d'),game=document.getElementById('game');
@@ -41,81 +49,47 @@ let W,H,dpr,bike,objects,score,speed,playing,last,spawn,world,fuel,keys={u:false
 function resize(){dpr=devicePixelRatio||1;W=game.clientWidth;H=game.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
 addEventListener('resize',resize);resize();
 
+function showMenu(){playing=false;document.getElementById('menu').style.display='flex';document.getElementById('over').style.display='none';document.getElementById('hud').style.display='none';document.getElementById('touch').style.display='none';drawMenu()}
 function reset(){
  bike={x:W*.18,y:H*.58,w:58,h:40};objects=[];score=0;speed=350;fuel=100;spawn=.7;world=0;last=performance.now();playing=true;
- document.getElementById('start').style.display='none';document.getElementById('over').style.display='none';updateHud();requestAnimationFrame(loop)
+ document.getElementById('menu').style.display='none';document.getElementById('over').style.display='none';document.getElementById('hud').style.display='block';document.getElementById('touch').style.display='flex';updateHud();requestAnimationFrame(loop)
 }
-function addObject(){
- const top=H*.34,bottom=H*.82,y=top+48+Math.random()*(bottom-top-96);
- const fuelCan=Math.random()<.30;
- objects.push({x:W+70,y,w:fuelCan?38:54,h:fuelCan?48:42,type:fuelCan?'fuel':'police'})
-}
+function addObject(){const top=H*.34,bottom=H*.82,y=top+48+Math.random()*(bottom-top-96);const fuelCan=Math.random()<.30;objects.push({x:W+70,y,w:fuelCan?38:54,h:fuelCan?48:42,type:fuelCan?'fuel':'police'})}
 function hit(a,b){return Math.abs(a.x-b.x)<(a.w+b.w)*.48&&Math.abs(a.y-b.y)<(a.h+b.h)*.45}
 function updateHud(){document.getElementById('score').textContent=Math.floor(score)+' m';document.getElementById('fuel').style.width=Math.max(0,fuel)+'%';document.getElementById('fuelText').textContent='⛽ '+Math.ceil(Math.max(0,fuel))+'%';document.getElementById('fuel').style.background=fuel<25?'#e83b3b':fuel<50?'#f0b52e':'#48d36b'}
 
+function drawMenu(){
+ ctx.clearRect(0,0,W,H);
+ const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#154b2b');g.addColorStop(.55,'#73bd5c');g.addColorStop(1,'#15381e');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ ctx.font=Math.min(W*.25,130)+'px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('☀️',W/2,H*.25);
+ ctx.fillStyle='#174622';for(let i=-1;i<8;i++){let x=i*120+(world%120);ctx.beginPath();ctx.moveTo(x,H*.65);ctx.lineTo(x+45,H*.42);ctx.lineTo(x+90,H*.65);ctx.fill()}
+}
 function draw(){
  ctx.clearRect(0,0,W,H);
  const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#83cfff');sky.addColorStop(.38,'#d7f0d0');sky.addColorStop(.39,'#3f7f3b');sky.addColorStop(1,'#173b20');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
-
- // Forêt : plusieurs couches d'arbres défilantes
- for(let layer=0;layer<3;layer++){
-  ctx.fillStyle=layer===0?'#2d6d35':layer===1?'#1e5529':'#12391f';
-  const base=H*(.38+layer*.05),step=105+layer*25;
-  for(let i=-2;i<Math.ceil(W/step)+3;i++){
-   let x=((i*step-world*(.22+layer*.12))%(W+step*2))-step;
-   const h=85+((i*37+layer*23)%45);
-   ctx.beginPath();ctx.moveTo(x,base);ctx.lineTo(x+38,base-h);ctx.lineTo(x+76,base);ctx.fill();
-   ctx.fillRect(x+34,base,8,55);
-  }
- }
- // Route horizontale
- const roadTop=H*.34,roadBottom=H*.82;
- ctx.fillStyle='#363a38';ctx.fillRect(0,roadTop,W,roadBottom-roadTop);
- ctx.fillStyle='#777';ctx.fillRect(0,roadTop,W,7);ctx.fillRect(0,roadBottom-7,W,7);
- ctx.strokeStyle='#f7f1bd';ctx.lineWidth=5;ctx.setLineDash([58,42]);ctx.lineDashOffset=-world%100;
- ctx.beginPath();ctx.moveTo(0,(roadTop+roadBottom)/2);ctx.lineTo(W,(roadTop+roadBottom)/2);ctx.stroke();ctx.setLineDash([]);
-
- objects.forEach(o=>{
-  ctx.textAlign='center';ctx.textBaseline='middle';
-  if(o.type==='police'){
-   ctx.font='44px serif';ctx.fillText('🚓',o.x,o.y)
-  }else{
-   ctx.font='43px serif';ctx.fillText('⛽',o.x,o.y)
-  }
- });
+ for(let layer=0;layer<3;layer++){ctx.fillStyle=layer===0?'#2d6d35':layer===1?'#1e5529':'#12391f';const base=H*(.38+layer*.05),step=105+layer*25;for(let i=-2;i<Math.ceil(W/step)+3;i++){let x=((i*step-world*(.22+layer*.12))%(W+step*2))-step;const h=85+((i*37+layer*23)%45);ctx.beginPath();ctx.moveTo(x,base);ctx.lineTo(x+38,base-h);ctx.lineTo(x+76,base);ctx.fill();ctx.fillRect(x+34,base,8,55)}}
+ const roadTop=H*.34,roadBottom=H*.82;ctx.fillStyle='#363a38';ctx.fillRect(0,roadTop,W,roadBottom-roadTop);ctx.fillStyle='#777';ctx.fillRect(0,roadTop,W,7);ctx.fillRect(0,roadBottom-7,W,7);
+ ctx.strokeStyle='#f7f1bd';ctx.lineWidth=5;ctx.setLineDash([58,42]);ctx.lineDashOffset=-world%100;ctx.beginPath();ctx.moveTo(0,(roadTop+roadBottom)/2);ctx.lineTo(W,(roadTop+roadBottom)/2);ctx.stroke();ctx.setLineDash([]);
+ objects.forEach(o=>{ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=o.type==='police'?'44px serif':'43px serif';ctx.fillText(o.type==='police'?'🚓':'⛽',o.x,o.y)});
  ctx.save();ctx.translate(bike.x,bike.y);ctx.font='58px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🏍️',0,0);ctx.restore();
 }
-
 function gameOver(title,message){playing=false;document.getElementById('overTitle').textContent=title;document.getElementById('final').textContent=message;document.getElementById('over').style.display='flex'}
-
 function loop(t){
- if(!playing)return;
- const dt=Math.min(.035,(t-last)/1000);last=t;
- score+=dt*speed/10;speed+=dt*3.2;world+=speed*dt;
- // Consommation d'essence
- fuel-=dt*(2.5+speed/220);
+ if(!playing)return;const dt=Math.min(.035,(t-last)/1000);last=t;score+=dt*speed/10;speed+=dt*3.2;world+=speed*dt;fuel-=dt*(2.5+speed/220);
  if(fuel<=0){fuel=0;updateHud();draw();gameOver('⛽ Plus d’essence !','Distance : '+Math.floor(score)+' m');return}
  spawn-=dt;if(spawn<=0){addObject();spawn=Math.max(.48,1.0-score/1100)}
-
  let move=390*dt;if(keys.u)bike.y-=move;if(keys.d)bike.y+=move;if(dragY!==null)bike.y+=(dragY-bike.y)*Math.min(1,dt*10);
- const roadTop=H*.34,roadBottom=H*.82;bike.y=Math.max(roadTop+35,Math.min(roadBottom-35,bike.y));
-
- objects.forEach(o=>o.x-=speed*dt);
- for(const o of objects){
-  if(hit(bike,o)){
-   if(o.type==='fuel'){fuel=Math.min(100,fuel+38);o.x=-200}
-   else{gameOver('🚓 Intercepté !','Distance : '+Math.floor(score)+' m');return}
-  }
- }
- objects=objects.filter(o=>o.x>-120);
- updateHud();draw();requestAnimationFrame(loop)
+ const roadTop=H*.34,roadBottom=H*.82;bike.y=Math.max(roadTop+35,Math.min(roadBottom-35,bike.y));objects.forEach(o=>o.x-=speed*dt);
+ for(const o of objects)if(hit(bike,o)){if(o.type==='fuel'){fuel=Math.min(100,fuel+38);o.x=-200}else{gameOver('🚓 Intercepté !','Distance : '+Math.floor(score)+' m');return}}
+ objects=objects.filter(o=>o.x>-120);updateHud();draw();requestAnimationFrame(loop)
 }
-
 function hold(el,k){el.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointercancel','pointerleave'].forEach(x=>el.addEventListener(x,()=>keys[k]=false))}
 hold(document.getElementById('up'),'u');hold(document.getElementById('down'),'d');
 cv.addEventListener('pointerdown',e=>dragY=e.clientY);cv.addEventListener('pointermove',e=>{if(e.buttons)dragY=e.clientY});cv.addEventListener('pointerup',()=>dragY=null);cv.addEventListener('pointercancel',()=>dragY=null);
 addEventListener('keydown',e=>{if(e.key==='ArrowUp')keys.u=true;if(e.key==='ArrowDown')keys.d=true});addEventListener('keyup',e=>{if(e.key==='ArrowUp')keys.u=false;if(e.key==='ArrowDown')keys.d=false});
-document.getElementById('go').onclick=reset;document.getElementById('again').onclick=reset;draw();
+document.getElementById('newGame').onclick=reset;document.getElementById('again').onclick=reset;document.getElementById('backMenu').onclick=showMenu;
+document.getElementById('quit').onclick=()=>{playing=false;document.getElementById('menu').querySelector('.small').textContent='À bientôt !';setTimeout(()=>{document.getElementById('menu').querySelector('.small').textContent='🌲 Une course à travers la forêt'},900)};
+drawMenu();
 </script>
 </body>
 </html>
