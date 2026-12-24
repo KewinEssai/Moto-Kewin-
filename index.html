@@ -19,7 +19,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #sun{font-size:110px;line-height:1;margin-bottom:12px;filter:drop-shadow(0 8px 12px #0005)}
 #menu h1{font-size:44px;margin:0 0 24px;text-shadow:0 4px 8px #0008}
 .menuBtn{width:230px;margin:7px 0;padding:14px;border:0;border-radius:14px;font-size:19px;font-weight:900;background:#fff;color:#173b20;box-shadow:0 5px 0 #aaa}
-#over,#talents{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;background:linear-gradient(#0006,#000d);padding:20px;overflow:auto}
+#over,#talents,#achievements{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;background:linear-gradient(#0006,#000d);padding:20px;overflow:auto}
 .small{opacity:.9;font-size:14px;margin-top:10px}
 #touch{position:absolute;bottom:22px;left:0;right:0;display:flex;justify-content:flex-end;gap:14px;padding:0 22px;pointer-events:none}
 .pad{width:78px;height:78px;border-radius:50%;background:#ffffff25;border:2px solid #fff7;color:#fff;display:grid;place-items:center;font-size:34px;pointer-events:auto;user-select:none}
@@ -33,6 +33,19 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .talent.maxed{border-color:#f6d35c;background:#ffffff20}
 .connector{height:12px;border-left:3px solid #ffffff55;grid-column:2}
 #talentInfo{font-size:13px;opacity:.9;margin:12px 0 4px}
+#achievementsPanel{width:min(94vw,620px);max-height:92vh;background:#15351fdd;border:2px solid #ffffff44;border-radius:22px;padding:18px;box-shadow:0 12px 40px #0009}
+#achievements h2{margin:0 0 5px;font-size:30px}
+#achievementCount{font-weight:900;margin-bottom:12px}
+.achievementList{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;overflow:auto;max-height:65vh;padding:2px}
+.achievement{border:2px solid #ffffff35;border-radius:15px;background:#ffffff12;padding:11px;text-align:left;min-height:100px}
+.achievement.unlocked{border-color:#f6d35c;background:#ffffff20}
+.achievement.locked{opacity:.55}
+.achievement .aIcon{font-size:28px;float:left;margin-right:8px}
+.achievement .aName{font-weight:900;font-size:15px}
+.achievement .aDesc{font-size:12px;opacity:.9;margin-top:5px}
+#achievementToast{position:absolute;left:50%;top:18px;transform:translateX(-50%) translateY(-20px);background:#f6d35c;color:#173b20;padding:11px 16px;border-radius:14px;font-weight:900;box-shadow:0 6px 20px #0008;opacity:0;pointer-events:none;transition:.25s;z-index:20}
+#achievementToast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:520px){.achievementList{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -48,6 +61,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
  <h1>MOTO KEWIN</h1>
  <button class="menuBtn" id="newGame">NOUVELLE PARTIE</button>
  <button class="menuBtn" id="openTalents">🌟 ARBRE DE TALENTS</button>
+ <button class="menuBtn" id="openAchievements">🏆 SUCCÈS</button>
  <button class="menuBtn" id="quit">QUITTER</button>
  <div class="small">🌲 Une course à travers la forêt</div>
 </div>
@@ -70,6 +84,15 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
  </div>
 </div>
 
+<div id="achievements">
+ <div id="achievementsPanel">
+  <h2>🏆 Succès</h2>
+  <div id="achievementCount">0 / 11 débloqués</div>
+  <div class="achievementList" id="achievementList"></div>
+  <button class="menuBtn" id="closeAchievements">RETOUR</button>
+ </div>
+</div>
+
 <div id="over">
  <h1 id="overTitle">💥 Oups !</h1>
  <p id="final"></p>
@@ -78,12 +101,50 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
  <button class="menuBtn" id="backMenu">MENU PRINCIPAL</button>
 </div>
 
+<div id="achievementToast"></div>
 <div id="touch" style="display:none"><div class="pad" id="up">▲</div><div class="pad" id="down">▼</div></div>
 </div>
 
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d'),game=document.getElementById('game');
 let W,H,dpr,bike,objects,score,speed,playing,last,spawn,world,fuel,maxFuel,keys={u:false,d:false},dragY=null;
+let runPolice=0,runCoins=0,runFuel=0;
+const ACHIEVEMENTS=[
+ {id:'score1000',icon:'⭐',name:'Premiers 1000',desc:'Faire 1000 points en une partie',check:()=>score>=1000},
+ {id:'score10000',icon:'🏆',name:'Maître de la route',desc:'Faire 10000 points en une partie',check:()=>score>=10000},
+ {id:'police10',icon:'🚓',name:'As de l’évasion',desc:'Éviter 10 voitures de police',check:()=>runPolice>=10},
+ {id:'police100',icon:'🚨',name:'Fantôme de la route',desc:'Éviter 100 voitures de police',check:()=>runPolice>=100},
+ {id:'coins10',icon:'🪙',name:'Petite fortune',desc:'Ramasser 10 pièces',check:()=>runCoins>=10},
+ {id:'coins100',icon:'💰',name:'Grande fortune',desc:'Ramasser 100 pièces',check:()=>runCoins>=100},
+ {id:'fuel10',icon:'⛽',name:'Réserve de secours',desc:'Ramasser 10 bidons d’essence',check:()=>runFuel>=10},
+ {id:'fuel100',icon:'🛢️',name:'Station-service',desc:'Ramasser 100 bidons d’essence',check:()=>runFuel>=100},
+ {id:'emptyFuel',icon:'💨',name:'Panne sèche',desc:'Perdre par manque d’essence',check:()=>false},
+ {id:'arrested',icon:'🚓',name:'Arrêté !',desc:'Perdre en se faisant arrêter',check:()=>false},
+ {id:'all',icon:'👑',name:'Légende',desc:'Débloquer tous les succès',check:()=>false}
+];
+let achievements=JSON.parse(localStorage.getItem('motoKewinAchievements')||'{}');
+function saveAchievements(){localStorage.setItem('motoKewinAchievements',JSON.stringify(achievements))}
+function renderAchievements(){
+ const count=ACHIEVEMENTS.filter(a=>achievements[a.id]).length;
+ document.getElementById('achievementCount').textContent=count+' / '+ACHIEVEMENTS.length+' débloqués';
+ document.getElementById('achievementList').innerHTML=ACHIEVEMENTS.map(a=>'<div class="achievement '+(achievements[a.id]?'unlocked':'locked')+'"><span class="aIcon">'+(achievements[a.id]?a.icon:'🔒')+'</span><div class="aName">'+a.name+'</div><div class="aDesc">'+a.desc+'</div></div>').join('');
+}
+function unlockAchievement(id){
+ if(achievements[id])return;
+ achievements[id]=true;saveAchievements();renderAchievements();
+ const a=ACHIEVEMENTS.find(x=>x.id===id),toast=document.getElementById('achievementToast');
+ toast.textContent='🏆 Succès débloqué : '+a.name;toast.classList.add('show');
+ clearTimeout(unlockAchievement.timer);unlockAchievement.timer=setTimeout(()=>toast.classList.remove('show'),2200);
+ if(id!=='all')checkAllAchievements();
+}
+function checkAllAchievements(){
+ if(ACHIEVEMENTS.filter(a=>a.id!=='all').every(a=>achievements[a.id])&&!achievements.all){
+  achievements.all=true;saveAchievements();renderAchievements();
+  const toast=document.getElementById('achievementToast');toast.textContent='👑 TOUS LES SUCCÈS DÉBLOQUÉS !';toast.classList.add('show');
+  clearTimeout(unlockAchievement.timer);unlockAchievement.timer=setTimeout(()=>toast.classList.remove('show'),3000);
+ }
+}
+function checkAchievements(){ACHIEVEMENTS.filter(a=>!['emptyFuel','arrested','all'].includes(a.id)).forEach(a=>{if(a.check())unlockAchievement(a.id)})}
 
 const TALENTS={
  agility:{name:'Agilité',icon:'🏍️',desc:'+15% déplacement',cost:[2500,5000,9000]},
@@ -98,9 +159,9 @@ function saveProgress(){localStorage.setItem('motoKewinTalents',JSON.stringify(t
 function resize(){dpr=devicePixelRatio||1;W=game.clientWidth;H=game.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
 addEventListener('resize',resize);resize();
 
-function showMenu(){playing=false;document.getElementById('menu').style.display='flex';document.getElementById('over').style.display='none';document.getElementById('talents').style.display='none';document.getElementById('hud').style.display='none';document.getElementById('touch').style.display='none';drawMenu()}
+function showMenu(){playing=false;document.getElementById('menu').style.display='flex';document.getElementById('over').style.display='none';document.getElementById('talents').style.display='none';document.getElementById('achievements').style.display='none';document.getElementById('hud').style.display='none';document.getElementById('touch').style.display='none';drawMenu()}
 function reset(){
- bike={x:W*.18,y:H*.58,w:58,h:40};objects=[];score=0;speed=350;maxFuel=100+talents.fuel*15;fuel=maxFuel;spawn=.7;world=0;last=performance.now();playing=true;
+ bike={x:W*.18,y:H*.58,w:58,h:40};objects=[];score=0;runPolice=0;runCoins=0;runFuel=0;speed=350;maxFuel=100+talents.fuel*15;fuel=maxFuel;spawn=.7;world=0;last=performance.now();playing=true;
  document.getElementById('menu').style.display='none';document.getElementById('over').style.display='none';document.getElementById('talents').style.display='none';document.getElementById('hud').style.display='block';document.getElementById('touch').style.display='flex';updateHud();requestAnimationFrame(loop)
 }
 function addObject(){
@@ -127,6 +188,9 @@ function draw(){
 }
 function gameOver(title,message){
  playing=false;
+ if(title.includes('Plus d’essence'))unlockAchievement('emptyFuel');
+ if(title.includes('GAME OVER'))unlockAchievement('arrested');
+ checkAchievements();
  const earned=Math.floor(score);
  bank+=earned;saveProgress();
  document.getElementById('overTitle').textContent=title;
@@ -143,11 +207,11 @@ function loop(t){
  const roadTop=H*.34,roadBottom=H*.82;bike.y=Math.max(roadTop+35,Math.min(roadBottom-35,bike.y));objects.forEach(o=>o.x-=speed*dt);
  for(const o of objects){
    if(hit(bike,o)){
-     if(o.type==='fuel'){fuel=Math.min(maxFuel,fuel+38);o.x=-200}
-     else if(o.type==='coin'){score+=1000;o.x=-200}
+     if(o.type==='fuel'){fuel=Math.min(maxFuel,fuel+38);runFuel++;o.x=-200;checkAchievements()}
+     else if(o.type==='coin'){score+=1000;runCoins++;o.x=-200;checkAchievements()}
      else{gameOver('🚓 GAME OVER !','La moto a été touchée. Score : '+Math.floor(score)+' pts');return}
    }else if(o.type==='police'&&!o.passed&&o.x+o.w/2<bike.x-bike.w/2){
-     o.passed=true;score+=500;
+     o.passed=true;score+=500;runPolice++;checkAchievements();
    }
  }
  objects=objects.filter(o=>o.x>-120);updateHud();draw();requestAnimationFrame(loop)
@@ -173,9 +237,12 @@ cv.addEventListener('pointerdown',e=>dragY=e.clientY);cv.addEventListener('point
 addEventListener('keydown',e=>{if(e.key==='ArrowUp')keys.u=true;if(e.key==='ArrowDown')keys.d=true});addEventListener('keyup',e=>{if(e.key==='ArrowUp')keys.u=false;if(e.key==='ArrowDown')keys.d=false});
 document.getElementById('newGame').onclick=reset;document.getElementById('again').onclick=reset;document.getElementById('backMenu').onclick=showMenu;
 document.getElementById('openTalents').onclick=()=>{playing=false;document.getElementById('menu').style.display='none';document.getElementById('talents').style.display='flex';renderTalents()};
+document.getElementById('openAchievements').onclick=()=>{playing=false;document.getElementById('menu').style.display='none';document.getElementById('achievements').style.display='flex';renderAchievements()};
+document.getElementById('closeAchievements').onclick=showMenu;
 document.getElementById('closeTalents').onclick=showMenu;
 document.getElementById('overTalents').onclick=()=>{document.getElementById('over').style.display='none';document.getElementById('talents').style.display='flex';renderTalents()};
 document.getElementById('quit').onclick=()=>{playing=false;document.getElementById('menu').querySelector('.small').textContent='À bientôt !';setTimeout(()=>document.getElementById('menu').querySelector('.small').textContent='🌲 Une course à travers la forêt',900)};
+renderAchievements();
 drawMenu();
 </script>
 </body>
