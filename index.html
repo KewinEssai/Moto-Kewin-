@@ -252,6 +252,7 @@ function gameOver(title,message){
 function loop(t){
  if(!playing)return;const dt=Math.min(.035,(t-last)/1000);last=t;
  score+=dt*speed/10;speed+=dt*3.2;world+=speed*dt;
+ checkAchievements();
  const drain=(2.5+speed/220)*Math.max(.4,1-talents.economy*.10);fuel-=dt*drain;
  if(fuel<=0){fuel=0;updateHud();draw();gameOver('⛽ Plus d’essence !','Score : '+Math.floor(score)+' pts');return}
  spawn-=dt;if(spawn<=0){addObject();spawn=Math.max(.48,1.0-score/1100)}
