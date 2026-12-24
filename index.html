@@ -109,15 +109,17 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 const cv=document.getElementById('c'),ctx=cv.getContext('2d'),game=document.getElementById('game');
 let W,H,dpr,bike,objects,score,speed,playing,last,spawn,world,fuel,maxFuel,keys={u:false,d:false},dragY=null;
 let runPolice=0,runCoins=0,runFuel=0;
+let achievementStats=JSON.parse(localStorage.getItem('motoKewinAchievementStats')||'{"police":0,"coins":0,"fuel":0}');
+function saveAchievementStats(){localStorage.setItem('motoKewinAchievementStats',JSON.stringify(achievementStats))}
 const ACHIEVEMENTS=[
  {id:'score1000',icon:'⭐',name:'Premiers 1000',desc:'Faire 1000 points en une partie',check:()=>score>=1000},
  {id:'score10000',icon:'🏆',name:'Maître de la route',desc:'Faire 10000 points en une partie',check:()=>score>=10000},
- {id:'police10',icon:'🚓',name:'As de l’évasion',desc:'Éviter 10 voitures de police',check:()=>runPolice>=10},
- {id:'police100',icon:'🚨',name:'Fantôme de la route',desc:'Éviter 100 voitures de police',check:()=>runPolice>=100},
- {id:'coins10',icon:'🪙',name:'Petite fortune',desc:'Ramasser 10 pièces',check:()=>runCoins>=10},
- {id:'coins100',icon:'💰',name:'Grande fortune',desc:'Ramasser 100 pièces',check:()=>runCoins>=100},
- {id:'fuel10',icon:'⛽',name:'Réserve de secours',desc:'Ramasser 10 bidons d’essence',check:()=>runFuel>=10},
- {id:'fuel100',icon:'🛢️',name:'Station-service',desc:'Ramasser 100 bidons d’essence',check:()=>runFuel>=100},
+ {id:'police10',icon:'🚓',name:'As de l’évasion',desc:'Éviter 10 voitures de police au total',check:()=>achievementStats.police>=10},
+ {id:'police100',icon:'🚨',name:'Fantôme de la route',desc:'Éviter 100 voitures de police au total',check:()=>achievementStats.police>=100},
+ {id:'coins10',icon:'🪙',name:'Petite fortune',desc:'Ramasser 10 pièces au total',check:()=>achievementStats.coins>=10},
+ {id:'coins100',icon:'💰',name:'Grande fortune',desc:'Ramasser 100 pièces au total',check:()=>achievementStats.coins>=100},
+ {id:'fuel10',icon:'⛽',name:'Réserve de secours',desc:'Ramasser 10 bidons d’essence au total',check:()=>achievementStats.fuel>=10},
+ {id:'fuel100',icon:'🛢️',name:'Station-service',desc:'Ramasser 100 bidons d’essence au total',check:()=>achievementStats.fuel>=100},
  {id:'emptyFuel',icon:'💨',name:'Panne sèche',desc:'Perdre par manque d’essence',check:()=>false},
  {id:'arrested',icon:'🚓',name:'Arrêté !',desc:'Perdre en se faisant arrêter',check:()=>false},
  {id:'all',icon:'👑',name:'Légende',desc:'Débloquer tous les succès',check:()=>false}
@@ -207,11 +209,11 @@ function loop(t){
  const roadTop=H*.34,roadBottom=H*.82;bike.y=Math.max(roadTop+35,Math.min(roadBottom-35,bike.y));objects.forEach(o=>o.x-=speed*dt);
  for(const o of objects){
    if(hit(bike,o)){
-     if(o.type==='fuel'){fuel=Math.min(maxFuel,fuel+38);runFuel++;o.x=-200;checkAchievements()}
-     else if(o.type==='coin'){score+=1000;runCoins++;o.x=-200;checkAchievements()}
+     if(o.type==='fuel'){fuel=Math.min(maxFuel,fuel+38);runFuel++;achievementStats.fuel++;saveAchievementStats();o.x=-200;checkAchievements()}
+     else if(o.type==='coin'){score+=1000;runCoins++;achievementStats.coins++;saveAchievementStats();o.x=-200;checkAchievements()}
      else{gameOver('🚓 GAME OVER !','La moto a été touchée. Score : '+Math.floor(score)+' pts');return}
    }else if(o.type==='police'&&!o.passed&&o.x+o.w/2<bike.x-bike.w/2){
-     o.passed=true;score+=500;runPolice++;checkAchievements();
+     o.passed=true;score+=500;runPolice++;achievementStats.police++;saveAchievementStats();checkAchievements();
    }
  }
  objects=objects.filter(o=>o.x>-120);updateHud();draw();requestAnimationFrame(loop)
