@@ -136,6 +136,7 @@ x.fillStyle='#20252d';x.fillRect(b.x-34,b.y-195,68,20);x.fillRect(b.x-43,b.y-191
 if(b.air){x.fillStyle='#e22';x.font='bold 18px monospace';x.textAlign='center';x.fillText('ÉCRASEMENT !',b.target,H*.30);x.textAlign='left'}
 cans.forEach(q=>{x.fillStyle=q.fire?'#ff4a00':'#c6a24e';x.fillRect(q.x-9,q.y-5,18,10);x.fillStyle='#fff';x.fillRect(q.x-3,q.y-5,6,10)});
 pots.forEach(q=>{x.fillStyle='#7b2030';x.fillRect(q.x-7,q.y-14,14,28);x.fillStyle='#e6d5aa';x.fillRect(q.x-5,q.y-5,10,5)});
-if(phaseFlash>0){x.fillStyle='rgba(255,255,255,'+(phaseFlash/45)+')';x.fillRect(0,0,W,H);}\nif(over===1){x.fillStyle='#b00000';for(let i=0;i<8;i++){let sx=(p.x+i*73)%W;let sy=H*.65+(i%3)*25;x.fillRect(sx,sy,7,18);x.fillRect(sx-5,sy+10,17,5)}}}
+if(phaseFlash>0){x.fillStyle='rgba(255,255,255,'+(phaseFlash/45)+')';x.fillRect(0,0,W,H);}
+if(over===1){x.fillStyle='#b00000';for(let i=0;i<8;i++){let sx=(p.x+i*73)%W;let sy=H*.65+(i%3)*25;x.fillRect(sx,sy,7,18);x.fillRect(sx-5,sy+10,17,5)}}}
 function msg(s){msgEl.textContent=s;setTimeout(()=>msgEl.textContent='',1200)}
 </script></body></html>
