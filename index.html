@@ -123,7 +123,7 @@ function draw(){
  const roadTop=H*.34,roadBottom=H*.82;ctx.fillStyle='#363a38';ctx.fillRect(0,roadTop,W,roadBottom-roadTop);ctx.fillStyle='#777';ctx.fillRect(0,roadTop,W,7);ctx.fillRect(0,roadBottom-7,W,7);
  ctx.strokeStyle='#f7f1bd';ctx.lineWidth=5;ctx.setLineDash([58,42]);ctx.lineDashOffset=-world%100;ctx.beginPath();ctx.moveTo(0,(roadTop+roadBottom)/2);ctx.lineTo(W,(roadTop+roadBottom)/2);ctx.stroke();ctx.setLineDash([]);
  objects.forEach(o=>{ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=o.type==='police'?'44px serif':o.type==='coin'?'38px serif':'43px serif';ctx.fillText(o.type==='police'?'🚓':o.type==='coin'?'🪙':'⛽',o.x,o.y)});
- ctx.save();ctx.translate(bike.x,bike.y);ctx.font='58px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🏍️',0,0);ctx.restore();
+ ctx.save();ctx.translate(bike.x,bike.y);ctx.scale(-1,1);ctx.font='58px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🏍️',0,0);ctx.restore();
 }
 function gameOver(title,message){
  playing=false;
