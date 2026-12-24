@@ -1,9 +1,20 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Darkky Master</title><style>
-*{box-sizing:border-box;touch-action:none}html,body{margin:0;height:100%;overflow:hidden;background:#100707;color:#fff;font-family:Arial}canvas{width:100%;height:100%;display:block}#menu{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:radial-gradient(circle,#4b1919,#090303 70%)}h1{font-size:clamp(42px,11vw,80px);margin:0 0 30px;text-shadow:0 4px #000,0 0 25px #f60}.b{display:block;width:260px;margin:10px auto;padding:15px;border:2px solid #b66b35;border-radius:12px;background:#281313;color:#fff;font-weight:bold;font-size:19px}.hidden{display:none!important}#hud{position:fixed;top:10px;left:2%;right:2%;font-weight:bold}.bar{height:18px;border:2px solid #fff;border-radius:9px;overflow:hidden;background:#210707;margin:4px 0}.hp{height:100%;background:#e22}.st{height:100%;background:#2680ed}#back{position:fixed;right:10px;top:10px;padding:8px 12px}.ctrl{position:fixed;bottom:5%;width:82px;height:82px;border-radius:50%;border:2px solid #d88;background:#201616cc;color:#fff;font-weight:bold}.stick{position:fixed;left:5%;bottom:6%;width:120px;height:120px;border:3px solid #aaa8;border-radius:50%;background:#1119}.knob{position:absolute;left:30px;top:30px;width:55px;height:55px;border-radius:50%;background:#eee}.j{right:25%}.r{right:12%}.a{right:2%;bottom:20%}#msg{position:fixed;top:35%;width:100%;text-align:center;font-size:24px;font-weight:bold;text-shadow:0 3px #000}#gameOver{position:fixed;inset:0;display:none;place-content:center;text-align:center;background:radial-gradient(circle at center,rgba(80,0,0,.72),rgba(8,0,0,.94) 70%);z-index:20}#gameOver.show{display:grid}#gameOver .panel{width:min(90vw,520px);padding:30px;border:4px solid #6d1717;border-radius:18px;background:rgba(15,4,4,.94);box-shadow:0 0 35px #f00000}#gameOver h2{margin:0 0 8px;font-size:clamp(42px,12vw,76px);color:#e22;text-shadow:4px 4px #210000,0 0 20px #f00}#gameOver p{margin:8px 0 20px;font-size:20px}.blood{font-size:30px;letter-spacing:12px;color:#b00000;margin-bottom:8px}.goBtn{display:block;width:100%;margin:12px 0;padding:16px;border:3px solid #9a3030;border-radius:12px;background:#281010;color:#fff;font-size:20px;font-weight:bold}.goBtn:active{transform:scale(.97)}
-</style></head><body><canvas id="c"></canvas><div id="menu"><div><h1>DARKKY MASTER</h1><button class="b" id="newGame">▶ Nouvelle partie</button><button class="b" id="ach">🏆 Succès</button><button class="b" id="quit">🚪 Quitter</button><p id="achText" class="hidden">🏆 Premier combat<br>🏆 Étourdir Darkky<br>🏆 Vaincre Darkky</p></div></div><div id="hud" class="hidden">DARKKY — DIEU DE LA BINOUSSE<div class="bar"><div id="hp" class="hp"></div></div><div class="bar"><div id="st" class="st"></div></div></div><button id="back" class="hidden">Menu</button><div id="msg"></div><div id="gameOver"><div class="panel"><div class="blood">🩸 🩸 🩸</div><h2>GAME OVER</h2><p id="deathReason">Darkky vous a vaincu.</p><button class="goBtn" id="restart">🔄 Recommencer</button><button class="goBtn" id="goMenu">🏠 Menu principal</button></div></div><div id="controls" class="hidden"><div class="stick" id="stick"><div class="knob" id="knob"></div></div><button class="ctrl j" id="jump">SAUT</button><button class="ctrl r" id="roll">ROULADE</button><button class="ctrl a" id="atk">⚔</button></div><script>
-const c=document.getElementById('c'),x=c.getContext('2d'),menuEl=document.getElementById('menu'),hudEl=document.getElementById('hud'),controlsEl=document.getElementById('controls'),backEl=document.getElementById('back'),newGameEl=document.getElementById('newGame'),achEl=document.getElementById('ach'),achTextEl=document.getElementById('achText'),quitEl=document.getElementById('quit'),stickEl=document.getElementById('stick'),knobEl=document.getElementById('knob'),jumpEl=document.getElementById('jump'),rollEl=document.getElementById('roll'),atkEl=document.getElementById('atk'),hpEl=document.getElementById('hp'),stEl=document.getElementById('st'),msgEl=document.getElementById('msg'),gameOverEl=document.getElementById('gameOver'),deathReasonEl=document.getElementById('deathReason'),restartEl=document.getElementById('restart'),goMenuEl=document.getElementById('goMenu');let W,H;function rs(){W=c.width=innerWidth;H=c.height=innerHeight}rs();onresize=rs;let p,b,run=false,phase=1,over=0,keys={l:0,r:0,j:0,ro:0,a:0},pots=[],cans=[],red=[],t=0;
-function reset(){p={x:120,y:H*.72,vy:0,roll:0,atk:0,hp:100,on:1};b={x:W*.72,y:H*.72,hp:100,st:100,air:0,target:0,cd:0,bot:120,fl:180};pots=[];cans=[];red=[];phase=1;over=0;t=0}
-function start(){audio();menuEl.classList.add('hidden');gameOverEl.classList.remove('show');hudEl.classList.remove('hidden');controlsEl.classList.remove('hidden');backEl.classList.remove('hidden');reset();run=1;requestAnimationFrame(loop)}
+*{box-sizing:border-box;touch-action:none}html,body{margin:0;height:100%;overflow:hidden;background:#100707;color:#fff;font-family:Arial}canvas{width:100%;height:100%;display:block}#menu{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:radial-gradient(circle,#4b1919,#090303 70%)}h1{font-size:clamp(42px,11vw,80px);margin:0 0 30px;text-shadow:0 4px #000,0 0 25px #f60}.b{display:block;width:260px;margin:10px auto;padding:15px;border:2px solid #b66b35;border-radius:12px;background:#281313;color:#fff;font-weight:bold;font-size:19px}.hidden{display:none!important}#hud{position:fixed;top:10px;left:2%;right:2%;font-weight:bold}.bar{height:18px;border:2px solid #fff;border-radius:9px;overflow:hidden;background:#210707;margin:4px 0}.hp{height:100%;background:#e22}.st{height:100%;background:#2680ed}#back{position:fixed;right:10px;top:10px;padding:8px 12px}.ctrl{position:fixed;bottom:5%;width:82px;height:82px;border-radius:50%;border:2px solid #d88;background:#201616cc;color:#fff;font-weight:bold}.stick{position:fixed;left:5%;bottom:6%;width:120px;height:120px;border:3px solid #aaa8;border-radius:50%;background:#1119}.knob{position:absolute;left:30px;top:30px;width:55px;height:55px;border-radius:50%;background:#eee}.j{right:25%}.r{right:12%}.a{right:2%;bottom:20%}#msg{position:fixed;top:35%;width:100%;text-align:center;font-size:24px;font-weight:bold;text-shadow:0 3px #000}#tiltHint{position:fixed;left:50%;bottom:3%;transform:translateX(-50%);padding:10px 16px;border:2px solid #777;border-radius:12px;background:#111c;color:#fff;font-weight:bold;z-index:15;text-align:center}#gameOver{position:fixed;inset:0;display:none;place-content:center;text-align:center;background:radial-gradient(circle at center,rgba(80,0,0,.72),rgba(8,0,0,.94) 70%);z-index:20}#gameOver.show{display:grid}#gameOver .panel{width:min(90vw,520px);padding:30px;border:4px solid #6d1717;border-radius:18px;background:rgba(15,4,4,.94);box-shadow:0 0 35px #f00000}#gameOver h2{margin:0 0 8px;font-size:clamp(42px,12vw,76px);color:#e22;text-shadow:4px 4px #210000,0 0 20px #f00}#gameOver p{margin:8px 0 20px;font-size:20px}.blood{font-size:30px;letter-spacing:12px;color:#b00000;margin-bottom:8px}.goBtn{display:block;width:100%;margin:12px 0;padding:16px;border:3px solid #9a3030;border-radius:12px;background:#281010;color:#fff;font-size:20px;font-weight:bold}.goBtn:active{transform:scale(.97)}
+</style></head><body><canvas id="c"></canvas><div id="menu"><div><h1>DARKKY MASTER</h1><button class="b" id="newGame">▶ Nouvelle partie</button><button class="b" id="ach">🏆 Succès</button><button class="b" id="quit">🚪 Quitter</button><p id="achText" class="hidden">🏆 Premier combat<br>🏆 Étourdir Darkky<br>🏆 Vaincre Darkky</p></div></div><div id="hud" class="hidden">DARKKY — DIEU DE LA BINOUSSE — 200 PV<div class="bar"><div id="hp" class="hp"></div></div><div class="bar"><div id="st" class="st"></div></div></div><button id="back" class="hidden">Menu</button><div id="tiltHint" class="hidden">📱 Inclinez le téléphone pour déplacer Kewin</div><div id="msg"></div><div id="gameOver"><div class="panel"><div class="blood">🩸 🩸 🩸</div><h2>GAME OVER</h2><p id="deathReason">Darkky vous a vaincu.</p><button class="goBtn" id="restart">🔄 Recommencer</button><button class="goBtn" id="goMenu">🏠 Menu principal</button></div></div><div id="controls" class="hidden"><div class="stick" id="stick"><div class="knob" id="knob"></div></div><button class="ctrl j" id="jump">SAUT</button><button class="ctrl r" id="roll">ROULADE</button><button class="ctrl a" id="atk">⚔</button></div><script>
+const c=document.getElementById('c'),x=c.getContext('2d'),menuEl=document.getElementById('menu'),hudEl=document.getElementById('hud'),controlsEl=document.getElementById('controls'),backEl=document.getElementById('back'),newGameEl=document.getElementById('newGame'),achEl=document.getElementById('ach'),achTextEl=document.getElementById('achText'),quitEl=document.getElementById('quit'),stickEl=document.getElementById('stick'),knobEl=document.getElementById('knob'),jumpEl=document.getElementById('jump'),rollEl=document.getElementById('roll'),atkEl=document.getElementById('atk'),hpEl=document.getElementById('hp'),stEl=document.getElementById('st'),msgEl=document.getElementById('msg'),gameOverEl=document.getElementById('gameOver'),deathReasonEl=document.getElementById('deathReason'),restartEl=document.getElementById('restart'),goMenuEl=document.getElementById('goMenu');let W,H;let tiltEnabled=false,tiltGamma=0,stunTimer=0,phaseFlash=0,phase2Done=false;function rs(){W=c.width=innerWidth;H=c.height=innerHeight}rs();onresize=rs;let p,b,run=false,phase=1,over=0,keys={l:0,r:0,j:0,ro:0,a:0},pots=[],cans=[],red=[],t=0;
+function reset(){p={x:120,y:H*.72,vy:0,roll:0,atk:0,hp:100,on:1};b={x:W*.72,y:H*.72,hp:200,st:100,air:0,target:0,cd:0,bot:120,fl:180,stunned:false};pots=[];cans=[];red=[];phase=1;over=0;t=0;stunTimer=0;phaseFlash=0;phase2Done=false;tiltGamma=0}
+function start(){audio();enableTilt();menuEl.classList.add('hidden');gameOverEl.classList.remove('show');hudEl.classList.remove('hidden');controlsEl.classList.remove('hidden');backEl.classList.remove('hidden');reset();run=1;requestAnimationFrame(loop)}
+async function enableTilt(){
+  try{
+    if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
+      const permission=await DeviceOrientationEvent.requestPermission();
+      if(permission!=='granted')return;
+    }
+    window.addEventListener('deviceorientation',e=>{tiltGamma=Math.max(-30,Math.min(30,e.gamma||0));tiltEnabled=true},{passive:true});
+    document.getElementById('tiltHint').classList.remove('hidden');
+    setTimeout(()=>document.getElementById('tiltHint').classList.add('hidden'),3500);
+  }catch(e){}
+}
 newGameEl.onclick=start;achEl.onclick=()=>achTextEl.classList.toggle('hidden');quitEl.onclick=()=>alert('Sur le navigateur, fermez simplement l’onglet.');function menu(){run=0;gameOverEl.classList.remove('show');menuEl.classList.remove('hidden');hudEl.classList.add('hidden');controlsEl.classList.add('hidden');backEl.classList.add('hidden');msgEl.textContent=''}backEl.onclick=menu;restartEl.onclick=start;goMenuEl.onclick=menu;
 function act(id,k){let e=document.getElementById(id);e.onpointerdown=ev=>{ev.preventDefault();keys[k]=1};e.onpointerup=e.onpointercancel=ev=>{ev.preventDefault();keys[k]=0}}act('jump','j');act('roll','ro');act('atk','a');
 let audioCtx=null,lastBehindSound=0,lastDrinkSound=0;
@@ -16,12 +27,88 @@ let sid=0;stickEl.onpointerdown=e=>{sid=e.pointerId;move(e)};stickEl.onpointermo
 function endGame(reason){over=1;deathReasonEl.textContent=reason;gameOverEl.classList.add('show');msgEl.textContent=''}function hit(d){if(p.roll||over)return;p.hp-=d;if(p.hp<=0)endGame('Darkky vous a vaincu.');}
 function hitB(d,s){if(b.air)return;b.hp-=d;b.st-=s;if(b.hp<=50&&phase===1){phase=2;msg.textContent='🔥 PHASE 2 !'}if(b.hp<=0){over=1;msg.textContent='🏆 DARKKY VAINCU !';setTimeout(()=>{if(!run)return;deathReasonEl.textContent='Darkky est vaincu !';gameOverEl.classList.add('show')},250)}}
 function loop(){if(!run)return;update();draw();requestAnimationFrame(loop)}
-function update(){if(over)return;t++;p.x+=(keys.r-keys.l)*4;if(keys.j&&p.on){p.vy=-11;p.on=0}if(keys.ro&&!p.roll){p.roll=18}if(p.roll)p.roll--;if(keys.a&&!p.atk)p.atk=12;if(p.atk)p.atk--;p.vy+=.55;p.y+=p.vy;if(p.y>H*.72){p.y=H*.72;p.vy=0;p.on=1}p.x=Math.max(25,Math.min(W-25,p.x));if(p.y<H*.66&&Math.abs(p.x-b.x)<92){p.x=b.x+(p.x<b.x?-92:92)}
+function update(){if(over)return;t++;
+let tiltMove=tiltEnabled?Math.abs(tiltGamma)>5?(tiltGamma>0?1:-1):0:0;
+p.x+=(tiltMove||((keys.r-keys.l)))*4;
+if(keys.j&&p.on){p.vy=-11;p.on=0}
+if(keys.ro&&!p.roll){p.roll=18}
+if(p.roll)p.roll--;
+if(keys.a&&!p.atk)p.atk=12;
+if(p.atk)p.atk--;
+p.vy+=.55;p.y+=p.vy;
+if(p.y>H*.72){p.y=H*.72;p.vy=0;p.on=1}
+p.x=Math.max(25,Math.min(W-25,p.x));
+if(p.y<H*.66&&Math.abs(p.x-b.x)<92){p.x=b.x+(p.x<b.x?-92:92)}
+
 let d=Math.abs(p.x-b.x);b.cd--;b.bot--;b.fl--;
+if(stunTimer>0){stunTimer--;b.stunned=true}else if(b.stunned){b.stunned=false;b.st=100}
+
 if(phase===2&&p.x<b.x-5&&d<125&&t-lastBehindSound>240){fartSound();lastBehindSound=t}
 if(phase===2&&b.fl<=0){lastDrinkSound=t;burpSound();setTimeout(()=>{if(run&&!over)fireSound()},420)}
-if(b.air){b.air--;if(b.air===1){b.x=b.target;if(d<80)hit(24);b.air=0}}else{b.x+=p.x>b.x?.45:-.45;if(d<100&&b.cd<=0){hit(8);b.cd=phase===1?110:70}if(d>170&&b.cd<=0){cans.push({x:b.x,y:b.y-50,vx:p.x>b.x?6:-6});b.cd=phase===1?100:60}if(b.fl<=0){if(phase===1){cans.push({x:b.x,y:b.y-40,vx:p.x>b.x?8:-8,fire:1})}else{cans.push({x:b.x,y:b.y-70,vx:p.x>b.x?9:-9,fire:1});}b.fl=phase===1?260:220}if(b.bot<=0){pots.push({x:60+Math.random()*(W-120),y:60});b.bot=phase===1?260:160}if(t%(phase===1?300:210)===0){b.air=55;b.target=p.x;red.push({x:p.x,n:55})}if(d<70&&p.x>b.x&&t%80===0)hit(12)}
-if(p.atk&&d<80){hitB(2,1)}cans.forEach(q=>{q.x+=q.vx;if(Math.abs(q.x-p.x)<25&&Math.abs(q.y-p.y+35)<40){hit(q.fire?10:7);q.dead=1}if(Math.abs(q.x-b.x)<35&&q.fire!==1){q.dead=1;b.st-=25}});cans=cans.filter(q=>!q.dead&&q.x>-30&&q.x<W+30);pots.forEach(q=>{q.y+=6;if(p.atk&&Math.abs(q.x-p.x)<55&&q.y>p.y-90){q.dead=1;b.st-=phase===1?50:34}});pots=pots.filter(q=>!q.dead&&q.y<H*.72);if(b.st<=0){b.st=0;msg.textContent='😵 DARKKY ÉTOURDI !';setTimeout(()=>b.st=100,1000)}hpEl.style.width=Math.max(0,b.hp)+'%';stEl.style.width=Math.max(0,b.st)+'%'}
+
+if(b.air){
+  b.air--;
+  if(b.air===1){
+    b.x=b.target;
+    if(d<80)hit(24);
+    b.air=0;
+  }
+}else if(!b.stunned){
+  b.x+=p.x>b.x?.45:-.45;
+  if(d<100&&b.cd<=0){hit(8);b.cd=phase===1?110:70}
+  if(d>170&&b.cd<=0){cans.push({x:b.x,y:b.y-50,vx:p.x>b.x?6:-6});b.cd=phase===1?100:60}
+  if(b.fl<=0){
+    if(phase===1)cans.push({x:b.x,y:b.y-40,vx:p.x>b.x?8:-8,fire:1});
+    else cans.push({x:b.x,y:b.y-70,vx:p.x>b.x?9:-9,fire:1});
+    b.fl=phase===1?260:220;
+  }
+  if(b.bot<=0){pots.push({x:60+Math.random()*(W-120),y:60});b.bot=phase===1?260:160}
+  if(t%(phase===1?300:210)===0){b.air=55;b.target=p.x;red.push({x:p.x,n:55})}
+  if(d<70&&p.x>b.x&&t%80===0)hit(12)
+}
+
+// Player attack: 1 damage normally, 5 critical while boss is stunned.
+if(p.atk&&d<90&&!p._hitThisSwing){
+  const dmg=b.stunned?5:1;
+  hitB(dmg,0);
+  p._hitThisSwing=1;
+}
+if(!p.atk)p._hitThisSwing=0;
+
+cans.forEach(q=>{
+  q.x+=q.vx;
+  if(Math.abs(q.x-p.x)<25&&Math.abs(q.y-p.y+35)<40){hit(q.fire?10:7);q.dead=1}
+  if(Math.abs(q.x-b.x)<35&&q.fire!==1){q.dead=1;b.st-=25}
+});
+cans=cans.filter(q=>!q.dead&&q.x>-30&&q.x<W+30);
+
+pots.forEach(q=>{
+  q.y+=6;
+  if(p.atk&&Math.abs(q.x-p.x)<55&&q.y>p.y-90){
+    q.dead=1;
+    b.hp-=2;
+    b.st=Math.max(0,b.st-(phase===1?50:34));
+    if(b.hp<=100&&phase===1)beginPhase2();
+  }
+});
+pots=pots.filter(q=>!q.dead&&q.y<H*.72);
+
+if(b.st<=0&&!b.stunned){b.st=0;stunTimer=90;b.stunned=true;msgEl.textContent='😵 DARKKY ÉTOURDI !'}
+if(b.hp<=100&&phase===1)beginPhase2();
+if(b.hp<=0){over=1;msgEl.textContent='🏆 DARKKY VAINCU !';setTimeout(()=>{if(!run)return;deathReasonEl.textContent='Darkky est vaincu !';gameOverEl.classList.add('show')},250)}
+if(phaseFlash>0)phaseFlash--;
+
+hpEl.style.width=Math.max(0,b.hp/200*100)+'%';
+stEl.style.width=Math.max(0,b.st/100*100)+'%';
+}
+function beginPhase2(){
+  if(phase2Done)return;
+  phase2Done=true;phase=2;b.hp=100;
+  b.x=W*.78;b.y=H*.72;p.x=40;p.y=H*.72;p.vy=0;p.on=1;
+  phaseFlash=45;red=[];cans=[];pots=[];b.air=0;b.cd=50;b.bot=80;b.fl=80;
+  msgEl.textContent='🔥 PHASE 2 !';
+  setTimeout(()=>{if(run&&!over)msgEl.textContent=''},1400);
+}
 function pxRect(cx,cy,w,h,col){x.fillStyle=col;x.fillRect(Math.round(cx-w/2),Math.round(cy-h/2),w,h)}
 function draw(){
 x.imageSmoothingEnabled=false;
@@ -54,6 +141,6 @@ x.fillStyle='#20252d';x.fillRect(b.x-34,b.y-195,68,20);x.fillRect(b.x-43,b.y-191
 if(b.air){x.fillStyle='#e22';x.font='bold 18px monospace';x.textAlign='center';x.fillText('ÉCRASEMENT !',b.target,H*.30);x.textAlign='left'}
 cans.forEach(q=>{x.fillStyle=q.fire?'#ff4a00':'#c6a24e';x.fillRect(q.x-9,q.y-5,18,10);x.fillStyle='#fff';x.fillRect(q.x-3,q.y-5,6,10)});
 pots.forEach(q=>{x.fillStyle='#7b2030';x.fillRect(q.x-7,q.y-14,14,28);x.fillStyle='#e6d5aa';x.fillRect(q.x-5,q.y-5,10,5)});
-if(over===1){x.fillStyle='#b00000';for(let i=0;i<8;i++){let sx=(p.x+i*73)%W;let sy=H*.65+(i%3)*25;x.fillRect(sx,sy,7,18);x.fillRect(sx-5,sy+10,17,5)}}}
+if(phaseFlash>0){x.fillStyle='rgba(255,255,255,'+(phaseFlash/45)+')';x.fillRect(0,0,W,H);}\nif(over===1){x.fillStyle='#b00000';for(let i=0;i<8;i++){let sx=(p.x+i*73)%W;let sy=H*.65+(i%3)*25;x.fillRect(sx,sy,7,18);x.fillRect(sx-5,sy+10,17,5)}}}
 function msg(s){msgEl.textContent=s;setTimeout(()=>msgEl.textContent='',1200)}
 </script></body></html>
