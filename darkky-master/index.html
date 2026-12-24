@@ -68,9 +68,9 @@ if(b.air){
     b.air=0;
   }
 }else if(!b.stunned){
-  b.x+=p.x>b.x?.45:-.45;
+  b.x+=p.x>b.x?.28:-.28;
   if(d<100&&b.cd<=0){hit(8);b.cd=phase===1?110:70}
-  if(d>170&&b.cd<=0){cans.push({x:b.x,y:b.y-50,vx:p.x>b.x?6:-6});b.cd=phase===1?100:60}
+  if(d>170&&b.cd<=0){cans.push({x:b.x,y:b.y-50,vx:p.x>b.x?6:-6});b.cd=phase===1?135:85}
   if(b.fl<=0){
     if(phase===1)cans.push({x:b.x,y:b.y-40,vx:p.x>b.x?8:-8,fire:1});
     else cans.push({x:b.x,y:b.y-70,vx:p.x>b.x?9:-9,fire:1});
@@ -138,13 +138,17 @@ red.forEach(q=>{q.n--;x.strokeStyle='#e22';x.lineWidth=5;x.beginPath();x.ellipse
 
 
 let crouch=p.roll>0;
+let rollFrame=p.roll>0?(18-p.roll):0;
+let rollAngle=Math.min(1,rollFrame/18)*Math.PI*2;
 // Le héros se tourne automatiquement vers Darkky.
 // Face droite = boss à droite ; face gauche = boss à gauche.
 const faceRight=p.x<=b.x;
 x.save();x.translate(p.x,p.y);x.scale(faceRight?1:-1,1);
+if(crouch){x.rotate(rollAngle);}
+if(!crouch&&p.atk){x.rotate(Math.sin((12-p.atk)/12*Math.PI)*.12);}
 pxRect(0,-48,28,44,'#1d3768');pxRect(0,-73,22,22,'#f0c39b');pxRect(-3,-82,26,10,'#e7b52d');pxRect(-14,-25,10,26,'#5b3425');pxRect(14,-25,10,26,'#5b3425');
 x.strokeStyle='#f4f4f4';x.lineWidth=6;x.beginPath();x.moveTo(10,-47);x.lineTo(48,-70);x.stroke();x.fillStyle='#7a4b2b';x.fillRect(-20,-1,15,7);x.fillRect(8,-1,15,7);
-if(p.atk){x.strokeStyle='#fff';x.lineWidth=3;x.beginPath();x.arc(25,-48,32,-.9,.45);x.stroke()}
+if(p.atk){let af=(12-p.atk)/12;let ang=-1.1+af*2.2;x.strokeStyle='#fff';x.lineWidth=5;x.beginPath();x.moveTo(12,-48);x.lineTo(58,-48);x.stroke();x.strokeStyle='#9ff';x.lineWidth=3;x.beginPath();x.arc(20,-48,45,ang-.35,ang+.35);x.stroke();}
 if(crouch){x.fillStyle='#8aa';x.fillRect(-24,-14,48,9)}
 x.restore();
 
