@@ -43,8 +43,11 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .achievement .aIcon{font-size:28px;float:left;margin-right:8px}
 .achievement .aName{font-weight:900;font-size:15px}
 .achievement .aDesc{font-size:12px;opacity:.9;margin-top:5px}
-#achievementToast{position:absolute;left:50%;top:18px;transform:translateX(-50%) translateY(-20px);background:#f6d35c;color:#173b20;padding:11px 16px;border-radius:14px;font-weight:900;box-shadow:0 6px 20px #0008;opacity:0;pointer-events:none;transition:.25s;z-index:20}
-#achievementToast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#achievementToast{position:absolute;left:50%;top:16px;transform:translateX(-50%) translateY(-25px) scale(.9);width:min(92vw,420px);background:linear-gradient(135deg,#fff8c7,#f6d35c);color:#173b20;padding:14px 18px;border:3px solid #fff;outline:2px solid #c79b22;border-radius:18px;font-weight:900;box-shadow:0 10px 30px #0009;opacity:0;pointer-events:none;transition:.28s;z-index:20;text-align:center}
+#achievementToast.show{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}
+#achievementToast .cup{font-size:42px;display:block;line-height:1;margin-bottom:4px;text-shadow:0 3px 4px #0004}
+#achievementToast .toastTitle{font-size:13px;letter-spacing:1px;text-transform:uppercase}
+#achievementToast .toastName{font-size:21px;margin-top:2px}
 @media(max-width:520px){.achievementList{grid-template-columns:1fr}}
 </style>
 </head>
@@ -109,7 +112,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d'),game=document.getElementById('game');
 let W,H,dpr,bike,objects,score,speed,playing,last,spawn,world,fuel,maxFuel,keys={u:false,d:false},dragY=null;
-let audioCtx=null,musicTimer=null,musicOn=true,musicStep=0;
+let audioCtx=null,musicTimer=null,musicOn=true,musicStep=0,toastTimer=null;
 const menuMelody=[261.63,329.63,392.00,329.63,293.66,349.23,440.00,349.23,261.63,329.63,392.00,523.25,440.00,392.00,329.63,293.66];
 function startMenuMusic(){
  if(!musicOn)return;
@@ -131,6 +134,29 @@ function startMenuMusic(){
  playNote();
 }
 function stopMenuMusic(){if(musicTimer){clearTimeout(musicTimer);musicTimer=null}musicStep=0}
+function playAchievementSound(){
+ if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+ if(audioCtx.state==='suspended')audioCtx.resume();
+ const now=audioCtx.currentTime;
+ [523.25,659.25,783.99,1046.5].forEach((freq,i)=>{
+  const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+  osc.type='sine';osc.frequency.value=freq;
+  const start=now+i*.09;
+  gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(.12,start+.025);gain.gain.exponentialRampToValueAtTime(.0001,start+.24);
+  osc.connect(gain);gain.connect(audioCtx.destination);osc.start(start);osc.stop(start+.26);
+ });
+ const bass=audioCtx.createOscillator(),bg=audioCtx.createGain();
+ bass.type='triangle';bass.frequency.value=261.63;
+ bg.gain.setValueAtTime(.0001,now);bg.gain.exponentialRampToValueAtTime(.07,now+.03);bg.gain.exponentialRampToValueAtTime(.0001,now+.55);
+ bass.connect(bg);bg.connect(audioCtx.destination);bass.start(now);bass.stop(now+.58);
+}
+function showAchievementToast(a){
+ const toast=document.getElementById('achievementToast');
+ toast.innerHTML='<span class="cup">🏆</span><div class="toastTitle">SUCCÈS DÉBLOQUÉ !</div><div class="toastName">'+a.name+'</div>';
+ toast.classList.add('show');
+ playAchievementSound();
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),3200);
+}
 function toggleMusic(){musicOn=!musicOn;document.getElementById('musicToggle').textContent=musicOn?'🎵 MUSIQUE : ON':'🔇 MUSIQUE : OFF';if(musicOn)startMenuMusic();else stopMenuMusic()}
 
 let runPolice=0,runCoins=0,runFuel=0;
@@ -160,15 +186,13 @@ function unlockAchievement(id){
  if(achievements[id])return;
  achievements[id]=true;saveAchievements();renderAchievements();
  const a=ACHIEVEMENTS.find(x=>x.id===id),toast=document.getElementById('achievementToast');
- toast.textContent='🏆 Succès débloqué : '+a.name;toast.classList.add('show');
- clearTimeout(unlockAchievement.timer);unlockAchievement.timer=setTimeout(()=>toast.classList.remove('show'),2200);
+ showAchievementToast(a);
  if(id!=='all')checkAllAchievements();
 }
 function checkAllAchievements(){
  if(ACHIEVEMENTS.filter(a=>a.id!=='all').every(a=>achievements[a.id])&&!achievements.all){
   achievements.all=true;saveAchievements();renderAchievements();
-  const toast=document.getElementById('achievementToast');toast.textContent='👑 TOUS LES SUCCÈS DÉBLOQUÉS !';toast.classList.add('show');
-  clearTimeout(unlockAchievement.timer);unlockAchievement.timer=setTimeout(()=>toast.classList.remove('show'),3000);
+  showAchievementToast({name:'Légende — tous les succès !'});
  }
 }
 function checkAchievements(){ACHIEVEMENTS.filter(a=>!['emptyFuel','arrested','all'].includes(a.id)).forEach(a=>{if(a.check())unlockAchievement(a.id)})}
