@@ -56,7 +56,7 @@ camX=Math.max(0,Math.min(WORLDW-W,(p.x+b.x)/2-W/2));
 if(p.y<H*.66&&Math.abs(p.x-b.x)<92){p.x=b.x+(p.x<b.x?-92:92)}
 
 let d=Math.abs(p.x-b.x);b.cd--;b.bot--;b.fl--;
-if(stunTimer>0){stunTimer--;b.stunned=true}else if(b.stunned){b.stunned=false;b.st=100}
+if(stunTimer>0){stunTimer--;b.stunned=true;bossAtk=0;bossAtkType='';b.air=0}else if(b.stunned){b.stunned=false;b.st=100}
 
 if(phase===2&&p.x<b.x-5&&d<125&&t-lastBehindSound>240){fartSound();lastBehindSound=t;if(d<78){hit(5,'fart');stunPlayer();b.x+=p.x>b.x?6:-6}}
 if(phase===2&&b.fl<=0){lastDrinkSound=t;burpSound();if(d<78){hit(5,'burp');stunPlayer();}setTimeout(()=>{if(run&&!over)fireSound()},420)}
@@ -157,21 +157,22 @@ if(crouch){x.fillStyle='#8aa';x.fillRect(-24,-14,48,9)}
 x.restore();
 
 
-let bh=phase===2?210:195,bw=120;
+let bh=phase===2?185:175,bw=102;
 let ba=bossAtk>0?Math.sin((28-bossAtk)/28*Math.PI):0;
 let bob=b.air?Math.sin((55-b.air)/55*Math.PI)*-35:0;
 let lArm=0,rArm=0,slamY=0;
 if(bossAtkType==='combo'&&bossAtk>0){lArm=-42*ba;rArm=42*ba}
 if(bossAtkType==='overhead'&&bossAtk>0){lArm=-80*ba;rArm=-80*ba;slamY=18*ba}
 if(bossAtkType==='slam'&&b.air>0){lArm=-45;rArm=45}
-pxRect(b.x-C,b.y-82+bob,bw,150,'#17171b');pxRect(b.x-C,b.y-154+bob+slamY,68,64,'#f0b78e');pxRect(b.x,b.y-177+bob+slamY,78,22,'#24242a');pxRect(b.x-35-C,b.y-181,12,8,'#555');pxRect(b.x+35-C,b.y-181,12,8,'#555');
-x.fillStyle='#e22';x.fillRect(b.x-25-C,b.y-155+bob+slamY,18,8);x.fillRect(b.x+7-C,b.y-155+bob+slamY,18,8);x.fillStyle='#d9a36f';x.fillRect(b.x-32-C,b.y-126+bob+slamY,64,15);
-x.strokeStyle='#d9a36f';x.lineWidth=14;x.lineCap='round';x.beginPath();x.moveTo(b.x-38-C,b.y-110+bob);x.lineTo(b.x-52+lArm-C,b.y-55+bob);x.moveTo(b.x+38-C,b.y-110+bob);x.lineTo(b.x+52+rArm-C,b.y-55+bob);x.stroke();x.lineCap='butt';
-x.fillStyle='#b31d2b';x.fillRect(b.x-24-C,b.y-92,48,48);
-x.fillStyle='#111';x.fillRect(b.x-54-C,b.y-18,40,13);x.fillRect(b.x+14-C,b.y-18,40,13);
-x.fillStyle='#d9d9d9';x.fillRect(b.x-58-C,b.y-7,50,16);x.fillRect(b.x+8-C,b.y-7,50,16);
+pxRect(b.x-C,b.y-78+bob,bw,130,'#17171b');pxRect(b.x-C,b.y-138+bob+slamY,58,54,'#f0b78e');pxRect(b.x,b.y-177+bob+slamY,78,22,'#24242a');pxRect(b.x-35-C,b.y-181,12,8,'#555');pxRect(b.x+35-C,b.y-181,12,8,'#555');
+x.fillStyle='#e22';x.fillRect(b.x-22-C,b.y-139+bob+slamY,16,7);x.fillRect(b.x+6-C,b.y-139+bob+slamY,16,7);x.fillStyle='#d9a36f';x.fillRect(b.x-27-C,b.y-114+bob+slamY,54,13);
+x.strokeStyle='#d9a36f';x.lineWidth=14;x.lineCap='round';x.beginPath();x.moveTo(b.x-32-C,b.y-100+bob);x.lineTo(b.x-44+lArm-C,b.y-52+bob);x.moveTo(b.x+32-C,b.y-100+bob);x.lineTo(b.x+44+rArm-C,b.y-52+bob);x.stroke();x.lineCap='butt';
+x.fillStyle='#b31d2b';x.fillRect(b.x-20-C,b.y-80,40,42);
+x.fillStyle='#111';x.fillRect(b.x-45-C,b.y-15,34,11);x.fillRect(b.x+11-C,b.y-15,34,11);
+x.fillStyle='#d9d9d9';x.fillRect(b.x-49-C,b.y-4,43,14);x.fillRect(b.x+6-C,b.y-4,43,14);
 
-x.fillStyle='#20252d';x.fillRect(b.x-34-C,b.y-195,68,20);x.fillRect(b.x-43-C,b.y-191,12,12);x.fillRect(b.x+31-C,b.y-191,12,12);x.fillStyle='#555';x.fillRect(b.x-20-C,b.y-190,10,5);x.fillRect(b.x-17-C,b.y-193,4,11);x.fillStyle='#48d';x.fillRect(b.x+10-C,b.y-191,6,6);x.fillStyle='#4c4';x.fillRect(b.x+18-C,b.y-191,6,6);x.fillStyle='#f33';x.fillRect(b.x+26-C,b.y-191,6,6);
+x.fillStyle='#20252d';x.fillRect(b.x-29-C,b.y-165,58,17);x.fillRect(b.x-37-C,b.y-161,10,10);x.fillRect(b.x+27-C,b.y-161,10,10);x.fillStyle='#555';x.fillRect(b.x-17-C,b.y-160,8,4);x.fillRect(b.x-14-C,b.y-163,3,9);x.fillStyle='#48d';x.fillRect(b.x+8-C,b.y-161,5,5);x.fillStyle='#4c4';x.fillRect(b.x+15-C,b.y-161,5,5);x.fillStyle='#f33';x.fillRect(b.x+22-C,b.y-161,5,5);
+if(b.stunned){x.font='bold 34px Arial';x.textAlign='center';x.fillText('💫😵💫',b.x-C,b.y-225);x.font='bold 18px monospace';x.fillStyle='#ffe66d';x.fillText('ÉTOURDI !',b.x-C,b.y-193);x.textAlign='left'}
 if(b.air){x.fillStyle='#e22';x.font='bold 18px monospace';x.textAlign='center';x.fillText('ÉCRASEMENT !',b.target-C,H*.30);x.textAlign='left'}
 cans.forEach(q=>{x.fillStyle=q.fire?'#ff4a00':'#c6a24e';x.fillRect(q.x-9-C,q.y-5,18,10);x.fillStyle='#fff';x.fillRect(q.x-3-C,q.y-5,6,10)});
 pots.forEach(q=>{x.fillStyle='#7b2030';x.fillRect(q.x-7-C,q.y-14,14,28);x.fillStyle='#e6d5aa';x.fillRect(q.x-5-C,q.y-5,10,5)});
